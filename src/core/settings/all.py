@@ -284,13 +284,13 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-# Redis
-APP_REDIS_URL = env.str("APP_REDIS_URL")
+# Dragonfly
+APP_DRAGONFLY_URL = env.str("APP_DRAGONFLY_URL")
 
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": APP_REDIS_URL,
+        "LOCATION": APP_DRAGONFLY_URL,
     },
 }
 
