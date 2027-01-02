@@ -37,8 +37,8 @@ jobs:
           POSTGRES_DB: postgres
         ports:
           - 5432:5432
-      redis:
-        image: redis:8.12.0-alpine3.23@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+      dragonfly:
+        image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.1.0@sha256:94891bb22ce2fb0f7a5a3ff1bb3b2fbbc5830e2523293e47723d87fa3e5b1184
         ports:
           - 6379:6379
 
@@ -66,7 +66,7 @@ jobs:
         working-directory: ./src
         env:
           ALLOWED_HOSTS: "*"
-          APP_REDIS_URL: "redis://localhost:${{ job.services.redis.ports[6379] }}/1"
+          APP_DRAGONFLY_URL: "redis://localhost:${{ job.services.dragonfly.ports[6379] }}/1"
           CELERY_BROKER_URL: ""
           CELERY_RESULT_BACKEND: ""
           POSTGRES_DB_HOST: "localhost"

@@ -23,7 +23,7 @@ services:
         restart: true
       mailpit:
         condition: service_started
-      redis:
+      dragonfly:
         condition: service_started
 
   # gunicorn doesn't start by default, needs to be started with:
@@ -53,7 +53,7 @@ services:
         restart: true
       mailpit:
         condition: service_started
-      redis:
+      dragonfly:
         condition: service_started
     profiles:
       - gunicorn
@@ -89,15 +89,15 @@ services:
     volumes:
       - mailpit-data:/data
 
-  redis:
+  dragonfly:
     env_file: .env
-    image: redis:8.12.0-alpine3.23@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
-    container_name: blasphemy_redis
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.1.0@sha256:94891bb22ce2fb0f7a5a3ff1bb3b2fbbc5830e2523293e47723d87fa3e5b1184
+    container_name: blasphemy_dragonfly
     ports:
       # TODO: Check if internal port is configurable
-      - "${REDIS_PORT:-6379}:${REDIS_PORT:-6379}"
+      - "${DRAGONFLY_PORT:-6379}:${DRAGONFLY_PORT:-6379}"
     volumes:
-      - redis-data:/data
+      - dragonfly-data:/data
 
   celery_workers:
     build: .
@@ -112,7 +112,7 @@ services:
       db:
         condition: service_healthy
         restart: true
-      redis:
+      dragonfly:
         condition: service_started
     stdin_open: true
     tty: true
@@ -130,7 +130,7 @@ services:
       db:
         condition: service_healthy
         restart: true
-      redis:
+      dragonfly:
         condition: service_started
     stdin_open: true
     tty: true
@@ -142,11 +142,11 @@ services:
       - .:/code
     env_file: .env
     working_dir: /code/src
-    command: celery --broker=redis://redis:6379/0 flower --port=5555
+    command: celery --broker=redis://dragonfly:6379/0 flower --port=5555
     ports:
       - "5555:5555"
     depends_on:
-      redis:
+      dragonfly:
         condition: service_started
 
 volumes:
@@ -154,5 +154,5 @@ volumes:
     driver: local
   mailpit-data:
     driver: local
-  redis-data:
+  dragonfly-data:
     driver: local
